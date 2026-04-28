@@ -1,0 +1,45 @@
+{% extends "layout.html" %}
+{% block content %}
+
+<h2 class="mb-3">Minhas Tarefas</h2>
+
+<a href="/nova" class="btn btn-success mb-3">+ Nova Tarefa</a>
+
+{% if tarefas | length == 0 %}
+  <div class="alert alert-info">Nenhuma tarefa cadastrada.</div>
+{% else %}
+  <table class="table table-bordered table-hover">
+    <thead class="table-dark">
+      <tr>
+        <th>Título</th>
+        <th>Status</th>
+        <th>Data de Criação</th>
+        <th>Ações</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for t in tarefas %}
+        <tr>
+          <td>{{ t['titulo'] | e }}</td>
+          <td>
+            {% if t['status'] == 'concluida' %}
+              <span class="badge bg-success">Concluída</span>
+            {% else %}
+              <span class="badge bg-warning text-dark">Pendente</span>
+            {% endif %}
+          </td>
+          <td>{{ t['criado_em'] }}</td>
+          <td>
+            <a href="/editar/{{ t['id'] }}" class="btn btn-sm btn-primary">Editar</a>
+            {% if t['status'] == 'pendente' %}
+              <a href="/concluir/{{ t['id'] }}" class="btn btn-sm btn-success">Concluir</a>
+            {% endif %}
+            <a href="/excluir/{{ t['id'] }}" class="btn btn-sm btn-danger" onclick="return confirm('Excluir?')">Excluir</a>
+          </td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% endif %}
+
+{% endblock %}

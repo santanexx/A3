@@ -1,0 +1,26 @@
+{% extends "layout.html" %}
+{% block content %}
+
+<h2 class="mb-3">Editar Tarefa</h2>
+
+<form method="POST" action="/editar/{{ tarefa['id'] }}">
+  <div class="mb-3">
+    <label for="titulo" class="form-label">Título</label>
+    <input type="text" name="titulo" id="titulo" class="form-control" required value="{{ tarefa['titulo'] | e }}">
+  </div>
+  <div class="mb-3">
+    <label for="descricao" class="form-label">Descrição</label>
+    <textarea name="descricao" id="descricao" class="form-control" rows="4">{{ tarefa['descricao'] | e }}</textarea>
+  </div>
+  <div class="mb-3">
+    <label for="status" class="form-label">Status</label>
+    <select name="status" id="status" class="form-select">
+      <option value="pendente"  {% if tarefa['status'] == 'pendente' %}selected{% endif %}>Pendente</option>
+      <option value="concluida" {% if tarefa['status'] == 'concluida' %}selected{% endif %}>Concluída</option>
+    </select>
+  </div>
+  <button type="submit" class="btn btn-success">Salvar</button>
+  <a href="/" class="btn btn-secondary">Cancelar</a>
+</form>
+
+{% endblock %}

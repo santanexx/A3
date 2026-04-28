@@ -1,53 +1,64 @@
-# To-Do List em PHP
+# To-Do List — Python + FastAPI + PostgreSQL
 
-Sistema completo de gerenciamento de tarefas (To-Do List) em PHP com autenticação de usuário, operações CRUD e interface estilizada com Bootstrap 5.
+Sistema completo de gerenciamento de tarefas (To-Do List) em Python com FastAPI, PostgreSQL, autenticação de usuário, operações CRUD e interface estilizada com Bootstrap 5.
 
 ## Stack
 
-- **PHP 8.x**
-- **MySQL / MariaDB**
+- **Python 3.10+**
+- **FastAPI** + **Uvicorn**
+- **PostgreSQL**
+- **psycopg2** para acesso ao banco de dados
+- **Jinja2** para templates HTML
 - **Bootstrap 5** (via CDN)
-- **PDO** para acesso ao banco de dados
 
 ## Instalação
 
-### 1. Criar o banco de dados
-
-Importe o arquivo `banco.sql` no MySQL:
+### 1. Instalar dependências Python
 
 ```bash
-mysql -u root -p < banco.sql
+pip install -r requirements.txt
 ```
 
-Ou abra o phpMyAdmin e execute o conteúdo do arquivo `banco.sql`.
+### 2. Criar o banco de dados PostgreSQL
+
+```bash
+psql -U postgres -c "CREATE DATABASE tarefas;"
+psql -U postgres -d tarefas -f banco_postgres.sql
+```
 
 Isso irá:
-- Criar o banco `tarefas`
 - Criar as tabelas `usuarios` e `tarefas`
 - Inserir um usuário de teste: **admin** / **123456**
 
-### 2. Configurar a conexão
+### 3. Configurar a conexão
 
-Edite o arquivo `conexao.php` caso suas credenciais do MySQL sejam diferentes:
+Edite o arquivo `database.py` caso suas credenciais do PostgreSQL sejam diferentes:
 
-```php
-$host = 'localhost';
-$db   = 'tarefas';
-$user = 'root';
-$pass = '';
+```python
+DB_CONFIG = {
+    "host": "localhost",
+    "dbname": "tarefas",
+    "user": "postgres",
+    "password": "",
+    "port": 5432,
+}
 ```
 
-### 3. Iniciar o servidor
-
-Utilize o servidor embutido do PHP ou configure via Apache/XAMPP:
+### 4. Iniciar o servidor
 
 ```bash
-php -S localhost:8000
+python main.py
 ```
 
-Acesse: [http://localhost:8000/login.php](http://localhost:8000/login.php)
+Ou diretamente com Uvicorn:
 
-### 4. Login de teste
+```bash
+uvicorn main:app --host 127.0.0.1 --port 8000 --reload
+```
+
+Acesse: [http://127.0.0.1:8000/login](http://127.0.0.1:8000/login)
+
+### 5. Login de teste
 
 - **Usuário:** admin
 - **Senha:** 123456
@@ -55,26 +66,37 @@ Acesse: [http://localhost:8000/login.php](http://localhost:8000/login.php)
 ## Estrutura de Arquivos
 
 ```
-├── conexao.php        # Conexão PDO com o MySQL
-├── layout.php         # Layout reutilizável (head + navbar)
-├── layout_footer.php  # Fechamento do layout (footer)
-├── login.php          # Tela de login
-├── logout.php         # Logout (destrói sessão)
-├── index.php          # Listagem de tarefas
-├── nova.php           # Cadastro de nova tarefa
-├── editar.php         # Edição de tarefa existente
-├── concluir.php       # Marca tarefa como concluída
-├── excluir.php        # Exclui tarefa
-├── banco.sql          # Script SQL para criação do banco
-└── README.md          # Este arquivo
+├── main.py                # App FastAPI com todas as rotas
+├── database.py            # Conexão e helpers PostgreSQL (psycopg2)
+├── requirements.txt       # Dependências Python
+├── banco_postgres.sql     # Script SQL para criação do banco
+├── templates/
+│   ├── layout.html        # Template base Jinja2 (head + navbar)
+│   ├── login.html         # Tela de login
+│   ├── index.html         # Listagem de tarefas
+│   ├── nova.html          # Cadastro de nova tarefa
+│   └── editar.html        # Edição de tarefa existente
+└── README.md              # Este arquivo
 ```
+
+## Rotas
+
+| Método | Rota | Descrição |
+|--------|------|-----------|
+| GET/POST | `/login` | Tela de login |
+| GET | `/logout` | Logout (limpa sessão) |
+| GET | `/` | Listagem de tarefas |
+| GET/POST | `/nova` | Cadastro de nova tarefa |
+| GET/POST | `/editar/{id}` | Edição de tarefa |
+| GET | `/concluir/{id}` | Marca tarefa como concluída |
+| GET | `/excluir/{id}` | Exclui tarefa |
 
 ## Funcionalidades
 
-- Autenticação de usuário com sessão PHP
+- Autenticação de usuário com sessão (SessionMiddleware)
 - CRUD completo de tarefas (Criar, Ler, Atualizar, Excluir)
 - Marcar tarefa como concluída
 - Badges coloridos de status (Pendente / Concluída)
-- Proteção por sessão em todas as páginas
-- Prepared statements PDO em todas as queries
+- Proteção por sessão em todas as rotas
+- Queries parametrizadas (psycopg2) em todas as operações
 - Interface responsiva com Bootstrap 5
